@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Archive, Check, ChevronDown, ChevronRight, CircleHelp, Clapperboard, FlaskConical, History, House, LayoutList, Menu, Moon, PanelLeftClose, PanelLeftOpen, RefreshCw, Settings2, Sparkles, Sun, Tags, Trash2, X } from 'lucide-react'
+import { Archive, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, History, House, LayoutList, Menu, Moon, PanelLeftClose, PanelLeftOpen, RefreshCw, Settings2, Sparkles, Sun, Tags, Trash2, X } from 'lucide-react'
 import { Analytics, Metrics } from './analytics'
 import { Channels } from './channels'
 import { Categories, HistoryList, JobDetails, Settings, type Confirm } from './manage'
@@ -200,14 +200,14 @@ export default function App() {
   </div>
 
   if (session && !session.account) return <div className="sign-in"><section className="panel">
-    <div className="brand-mark"><Clapperboard size={23}/></div><h1>YTThing</h1><p>Connect your YouTube account to organize and review your subscriptions locally.</p>
+    <img className="brand-mark" src="/sidknows.svg" alt=""/><h1>YTThing</h1><small className="brand-credit">Powered by Sidknows</small><p>Connect your YouTube account to organize and review your subscriptions locally.</p>
     <a className="button primary" href="/api/oauth/start">{session.demo ? 'Open demo' : 'Connect Google account'}<ChevronRight size={17}/></a>
   </section>{toastNode}</div>
 
   return <div className={cn('shell', collapsed && 'collapsed')}>
     {mobile && <button className="scrim" aria-label="Close navigation" onClick={() => setMobile(false)}/>}
     <aside className={cn('sidebar', mobile && 'mobile-open')}>
-      <div className="brand"><div className="brand-mark"><Clapperboard size={21}/></div><div className="brand-copy"><strong>YTThing</strong><small>Subscription manager</small></div></div>
+      <div className="brand"><img className="brand-mark" src="/sidknows.svg" alt=""/><div className="brand-copy"><strong>YTThing</strong><small>Powered by Sidknows</small></div></div>
       <nav aria-label="Main navigation">
         <p className="nav-caption">Workspace</p>
         {routes.map(([label, Icon], index) => <div key={label}>{index === 6 && <div className="nav-rule"/>}

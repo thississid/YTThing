@@ -241,3 +241,5 @@ dialog .dialog-error, .toast-error > svg { color: var(--danger); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.brand-credit { color: var(--accent); font-weight: 700; }

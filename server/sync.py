@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from itertools import batched
 from threading import Lock
@@ -14,6 +15,17 @@ LOCK = Lock()
 def account_lock(account):
     with LOCK:
         return ACCOUNT_LOCKS.setdefault(account, Lock())
+
+
+@contextmanager
+def sync_lock(account):
+    lock = account_lock(account)
+    if not lock.acquire(blocking=False):
+        raise youtube.GoogleError("A sync or cleanup step is already running for this account.", 409)
+    try:
+        yield
+    finally:
+        lock.release()
 
 
 def register(account, name):
@@ -95,7 +107,7 @@ def upsert(session, account, row):
 
 
 def sync(account, full):
-    with account_lock(account):
+    with sync_lock(account):
         if DEMO:
             with db() as session:
                 run(session, "UPDATE accounts SET synced=:now WHERE id=:account", now=now(), account=account)

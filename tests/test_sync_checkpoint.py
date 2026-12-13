@@ -21,6 +21,13 @@ def interrupted_listing(*args, **kwargs):
     raise youtube.GoogleError("Connection lost")
 
 sync.DEMO = False
+with sync.account_lock("test"):
+    try:
+        sync.sync("test", False)
+    except youtube.GoogleError as error:
+        assert error.status == 409
+    else:
+        raise AssertionError("Duplicate sync should return immediately")
 with patch.object(youtube, "pages", return_value=iter([item(99)])), \\
      patch.object(youtube, "request", return_value={"items": []}):
     sync.sync("test", False)
