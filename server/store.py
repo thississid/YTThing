@@ -7,9 +7,10 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session
 
-load_dotenv()
+PROJECT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT / ".env")
 os.umask(0o077)
-ROOT = Path(os.getenv("DATA_DIR", "data"))
+ROOT = PROJECT / Path(os.getenv("DATA_DIR", "data"))
 ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
 DEMO = os.getenv("DEMO_MODE", "true").lower() == "true"
 ORIGIN = os.getenv("APP_ORIGIN", "http://127.0.0.1:8000").rstrip("/")

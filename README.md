@@ -16,9 +16,9 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). To try cleanup, select chan
 
 1. Create a new project in [Google Cloud Console](https://console.cloud.google.com/).
 2. Under **APIs & Services**, enable **YouTube Data API v3**.
-3. In **Google Auth Platform**, complete **Branding** and choose your audience. For an external app in testing, add your Google account under **Audience → Test users**.
+3. In **Google Auth Platform**, complete **Branding** and choose your audience. For an external app in testing, add your Google account under **Audience → Test users**. Leave the public homepage, privacy policy, and terms links blank for this local test setup.
 4. Under **Data Access**, configure `https://www.googleapis.com/auth/youtube.force-ssl`. This scope supports listing your own subscriptions and making explicitly confirmed subscription changes.
-5. In **Clients**, create a **Web application** OAuth client. Add `http://127.0.0.1:8000/api/oauth/callback` under **Authorized redirect URIs**.
+5. In **Clients**, create a **Web application** OAuth client. Add `http://127.0.0.1:8000/api/oauth/callback` under **Authorized redirect URIs**. Google allows the loopback IP for this callback. Leave **Branding → Authorized domains** empty for this local setup.
 6. Copy `.env.example` to `.env`, set `DEMO_MODE=false`, and fill `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Keep `.env` local and restrict access with `chmod 600 .env`.
 7. Stop any demo on port 8000. Run `make start`, open the local dashboard, choose **Connect Google account**, then **Sync subscriptions**.
 
@@ -26,7 +26,7 @@ Access tokens refresh automatically via Keychain-stored credentials. External ap
 
 ## Architecture and API
 
-React and Tailwind compile to static assets served by FastAPI on the same loopback origin. SQLite stores subscription metadata, browser sessions, account preferences, quota usage, and operation snapshots. Migrations run at startup using SQLite schema versions. The live database is separate from the demo database. OAuth uses state verification, PKCE, HTTP-only cookies, and Keychain token storage. Write requests validate the local origin.
+React and Tailwind compile to static assets served by FastAPI on the same loopback origin. SQLite stores subscription metadata, browser sessions, account preferences, quota usage, and operation snapshots. Migrations run at startup using SQLite schema versions. The live database is separate from the demo database. The local files are `data/live.sqlite` and `data/demo.sqlite` under the project directory. Stopping or restarting the server keeps both files. Sync saves the subscription list and channel metadata in checkpoints, so an interrupted sync keeps its saved rows and can continue with an incremental sync. OAuth uses state verification, PKCE, HTTP-only cookies, and Keychain token storage. Write requests validate the local origin.
 
 - `GET /api/session` and `GET /api/dashboard` expose local session and dashboard state.
 - `GET /api/oauth/start` and `GET /api/oauth/callback` connect accounts.

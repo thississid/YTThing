@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from itertools import batched
 from threading import Lock
 
 from . import youtube
@@ -99,34 +100,42 @@ def sync(account, full):
             with db() as session:
                 run(session, "UPDATE accounts SET synced=:now WHERE id=:account", now=now(), account=account)
             return
-        current = {row["id"]: row for row in map(from_subscription, youtube.pages(
-            "subscriptions", account=account, part="snippet", mine="true", maxResults=50))}
         with db() as session:
             cached = {row["id"]: row for row in rows(session, "SELECT * FROM subscriptions WHERE account=:account",
                                                      account=account)}
         cutoff = ago(7)
+        seen = set()
         stale = []
-        for key, row in current.items():
-            old = cached.get(key, {})
-            if full or (old.get("checked") or "") < cutoff:
-                stale.append(row)
-            else:
-                for field in ("name", "description", "image", "subscribers", "videos", "uploaded",
-                              "available", "checked", "suggestion"):
-                    row[field] = old[field]
-        for start in range(0, len(stale), 50):
-            batch = stale[start:start + 50]
+        subscriptions = youtube.pages("subscriptions", account=account, part="snippet", mine="true", maxResults=50)
+        for batch in batched(map(from_subscription, subscriptions), 50):
+            with db() as session:
+                for row in batch:
+                    key = row["id"]
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    previous = cached.get(key)
+                    if previous is None:
+                        upsert(session, account, row)
+                    if full or previous is None or (previous["checked"] or "") < cutoff:
+                        stale.append(row)
+
+        # A complete listing is required before removing entries missing from YouTube.
+        with db() as session:
+            for key in cached.keys() - seen:
+                run(session, "DELETE FROM subscriptions WHERE account=:account AND id=:id", account=account, id=key)
+
+        for batch in batched(stale, 50):
             channels = youtube.request("GET", "channels", account=account,
                                        params={"part": "snippet,statistics,contentDetails",
                                                "id": ",".join(row["channel"] for row in batch)}).get("items", [])
             by_id = {channel["id"]: channel for channel in channels}
             for row in batch:
                 enrich(account, row, by_id.get(row["channel"]))
+                with db() as session:
+                    upsert(session, account, row)
+
         with db() as session:
-            for key in cached.keys() - current.keys():
-                run(session, "DELETE FROM subscriptions WHERE account=:account AND id=:id", account=account, id=key)
-            for row in current.values():
-                upsert(session, account, row)
             run(session, "UPDATE accounts SET synced=:now WHERE id=:account", now=now(), account=account)
 
 
