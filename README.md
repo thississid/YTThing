@@ -4,12 +4,35 @@
   <p>Review, organize, and clean up your YouTube subscriptions from one local dashboard.</p>
   <p><strong>Powered by <a href="https://github.com/thississid">Sidknows</a></strong></p>
   <p>
-    <a href="#get-started">Try the demo</a> ·
+    <a href="#demo-preview">See the demo</a> ·
+    <a href="#get-started">Run it locally</a> ·
     <a href="#connect-youtube">Connect YouTube</a> ·
     <a href="#unsubscribe-in-bulk">Unsubscribe in bulk</a> ·
     <a href="#contribute">Contribute</a>
   </p>
 </div>
+
+## Demo preview
+
+These screenshots use the built-in sample library. [Run the interactive demo locally](#get-started) to try the same flow.
+
+### Dashboard
+
+See activity, subscription totals, and the channel library in one view.
+
+[![YTThing demo dashboard with subscription totals, activity charts, and the channel table](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg)
+
+### Review a bulk unsubscribe
+
+Select channels, check the quota estimate, and remove items from the selection. **Finish dry run** exits the preview without making changes.
+
+[![Bulk unsubscribe review dialog showing selected demo channels, estimated quota, and confirmation controls](docs/screenshots/bulk-review.jpg)](docs/screenshots/bulk-review.jpg)
+
+### Check the results
+
+The operation details show per-channel outcomes, the backup exports, and the option to re-subscribe. [Read the full unsubscribe walkthrough](#unsubscribe-in-bulk).
+
+[![Completed demo unsubscribe with success counts, backup exports, and a re-subscribe button](docs/screenshots/bulk-results.jpg)](docs/screenshots/bulk-results.jpg)
 
 ## Get started
 
