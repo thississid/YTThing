@@ -200,14 +200,14 @@ export default function App() {
   </div>
 
   if (session && !session.account) return <div className="sign-in"><section className="panel">
-    <img className="brand-mark" src="/sidknows.svg" alt=""/><h1>YTThing</h1><small className="brand-credit">Powered by Sidknows</small><p>Connect your YouTube account to organize and review your subscriptions locally.</p>
+    <img className="brand-mark" src="/sidknows.svg" alt=""/><h1>YTThing</h1><small className="brand-credit">Powered by SidKnows</small><p>Connect your YouTube account to organize and review your subscriptions locally.</p>
     <a className="button primary" href="/api/oauth/start">{session.demo ? 'Open demo' : 'Connect Google account'}<ChevronRight size={17}/></a>
   </section>{toastNode}</div>
 
   return <div className={cn('shell', collapsed && 'collapsed')}>
     {mobile && <button className="scrim" aria-label="Close navigation" onClick={() => setMobile(false)}/>}
     <aside className={cn('sidebar', mobile && 'mobile-open')}>
-      <div className="brand"><img className="brand-mark" src="/sidknows.svg" alt=""/><div className="brand-copy"><strong>YTThing</strong><small>Powered by Sidknows</small></div></div>
+      <div className="brand"><img className="brand-mark" src="/sidknows.svg" alt=""/><div className="brand-copy"><strong>YTThing</strong><small>Powered by SidKnows</small></div></div>
       <nav aria-label="Main navigation">
         <p className="nav-caption">Workspace</p>
         {routes.map(([label, Icon], index) => <div key={label}>{index === 6 && <div className="nav-rule"/>}

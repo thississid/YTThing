@@ -1,14 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Sidknows logo</title>
+  <title id="title">SidKnows</title>
   <defs>
-    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#936cff"/>
-      <stop offset="1" stop-color="#4825bc"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#203968"/>
+      <stop offset=".48" stop-color="#0B132B"/>
+      <stop offset="1" stop-color="#070F21"/>
+    </linearGradient>
+    <linearGradient id="s" x1="29" y1="90" x2="82" y2="34" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14B8A6"/>
+      <stop offset=".52" stop-color="#F3F6FB"/>
+      <stop offset="1" stop-color="#96BCFF"/>
+    </linearGradient>
+    <linearGradient id="k" x1="70" y1="53" x2="109" y2="97" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#96BCFF"/>
+      <stop offset="1" stop-color="#2563FF"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#background)"/>
-  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#fff" stroke-opacity=".2"/>
-  <path d="M29 77c0 9 7 16 16 16h29c8 0 15-7 15-15s-7-15-15-15H53c-8 0-15-7-15-15s7-15 15-15h17" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="29" cy="77" r="6" fill="#c5ffeb"/>
-  <path d="M87 21c1.8 9.8 5.3 13.3 15 15-9.7 1.8-13.2 5.3-15 15-1.7-9.7-5.2-13.2-15-15 9.8-1.7 13.3-5.2 15-15Z" fill="#c5ffeb"/>
+  <rect x="1" y="1" width="126" height="126" rx="28" fill="url(#tile)" stroke="#36578F" stroke-width="2"/>
+  <path d="M84 45h20L81 67l25 27H84L62 70l-16-8 5-8 17 8z" fill="url(#k)"/>
+  <path d="M84 34H54c-14 0-23 7-23 18 0 9 7 14 17 17l11 4c4 1 6 3 6 6 0 3-3 5-8 5H35c-4 0-6 1-8 4l-9 9h38c16 0 26-7 26-18 0-9-7-15-18-18l-15-5c-3-1-4-3-4-5 0-3 3-5 8-5h20z" fill="url(#s)"/>
+  <path d="M54 53l15 7m-22 12 8 4" stroke="#0B132B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="53" cy="53" r="3.4" fill="#0B132B"/>
+  <circle cx="55" cy="76" r="2.8" fill="#0B132B"/>
+  <path d="M96 17c2 8.5 4.5 11 13 13-8.5 2-11 4.5-13 13-2-8.5-4.5-11-13-13 8.5-2 11-4.5 13-13z" fill="#F59E0B"/>
 </svg>

@@ -34,7 +34,7 @@ export function Analytics({ data }: { data: Dashboard }) {
   const growth = tally(channels.filter(row => !!row.subscribed), row => row.subscribed!.slice(0, 4)).sort(([a], [b]) => a.localeCompare(b))
   let total = 0
   const cumulative = growth.map(([year, count]) => ({ year, count: total += count }))
-  const colors: Record<string, string> = { Active: '#26aa80', 'Potentially inactive': '#f1ae46', Unavailable: '#e17083', Unknown: '#a9a5bf' }
+  const colors: Record<string, string> = { Active: 'var(--teal)', 'Potentially inactive': 'var(--saffron)', Unavailable: '#e17083', Unknown: '#90a0bb' }
   const parts = tally(channels, row => row.activity)
   let start = 0
   const stops = parts.map(([status, count]) => {
@@ -61,10 +61,10 @@ export function Analytics({ data }: { data: Dashboard }) {
       <section className="panel chart"><div className="panel-head"><h2>Subscriptions over time</h2><p>Cumulative by year for channels still in your library</p></div>
         {points.length ? <figure className="trend">
           <svg viewBox="0 0 400 125" role="img" aria-label={cumulative.map(({ year, count }) => `${year}: ${count}`).join(', ')}>
-            <defs><linearGradient id="trend-fill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#7760ee" stopOpacity=".24"/><stop offset="1" stopColor="#7760ee" stopOpacity=".02"/></linearGradient></defs>
+            <defs><linearGradient id="trend-fill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="var(--electric)" stopOpacity=".24"/><stop offset="1" stopColor="var(--electric)" stopOpacity=".02"/></linearGradient></defs>
             {[28, 56, 84, 112].map(y => <line key={y} x1="20" x2="380" y1={y} y2={y} className="chart-line" />)}
-            <path d={area} fill="url(#trend-fill)"/><path d={path} fill="none" stroke="#7659ed" strokeWidth="3" strokeLinejoin="round"/>
-            {points.map(([x, y], index) => <circle key={x} cx={x} cy={y} r="3.6" fill="#7659ed"><title>{cumulative[index].year}: {cumulative[index].count}</title></circle>)}
+            <path d={area} fill="url(#trend-fill)"/><path d={path} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinejoin="round"/>
+            {points.map(([x, y], index) => <circle key={x} cx={x} cy={y} r="3.6" fill="var(--accent)"><title>{cumulative[index].year}: {cumulative[index].count}</title></circle>)}
           </svg>
           <figcaption>{cumulative.map(({ year }) => <span key={year}>{year}</span>)}</figcaption>
         </figure> : <p className="chart-empty">No subscription dates yet.</p>}

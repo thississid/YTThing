@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="web/public/sidknows.svg" width="88" height="88" alt="Sidknows logo">
+  <img src="web/public/sidknows.svg" width="88" height="88" alt="SidKnows logo">
   <h1>YTThing</h1>
   <p>Review, organize, and clean up your YouTube subscriptions from one local dashboard.</p>
-  <p><strong>Powered by <a href="https://github.com/thississid">Sidknows</a></strong></p>
+  <p><strong>Powered by <a href="https://github.com/thississid">SidKnows</a></strong></p>
   <p>
     <a href="#demo-preview">See the demo</a> ·
     <a href="#get-started">Run it locally</a> ·
