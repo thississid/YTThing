@@ -1,8 +1,9 @@
 # Implementation checklist
 
-- [ ] Scaffold and SQLite migrations
-- [ ] OAuth, official API, incremental sync
-- [ ] Dashboard, filters, categories, recommendations
-- [ ] Confirmed cleanup, recovery, backups
-- [ ] Analytics
-- [ ] Tests and developer documentation
+- [x] Scaffold and SQLite migrations
+- [x] OAuth, official API integration, incremental sync
+- [x] Dashboard, filters, categories, recommendations
+- [x] Confirmed cleanup, recovery, backups
+- [x] Analytics
+- [x] Demo tests and startup documentation
+- [ ] Verify live Google OAuth and sync with an authorized test account

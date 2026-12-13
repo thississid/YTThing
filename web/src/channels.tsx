@@ -6,10 +6,10 @@ import { Avatar, Badge, Button, Empty } from './ui'
 type Props = {
   channels: Channel[]; categories: string[]; filters: Filters; setFilters: (filters: Filters) => void;
   selected: Set<string>; setSelected: (ids: Set<string>) => void; details: (channel: Channel) => void;
-  review: () => void; overview?: boolean; onBrowse?: () => void;
+  review: () => void; overview?: boolean; cleanup?: boolean; onBrowse?: () => void;
 }
 
-export function Channels({ channels, categories, filters, setFilters, selected, setSelected, details, review, overview, onBrowse }: Props) {
+export function Channels({ channels, categories, filters, setFilters, selected, setSelected, details, review, overview, cleanup, onBrowse }: Props) {
   const [view, setView] = useState(() => stored('yt.view', 'list'))
   const [visible, setVisible] = useState<Sort[]>(() => stored('yt.columns', ['name', 'category', 'activity', 'subscribers', 'uploaded']))
   const [sort, setSort] = useState<Sort>('name')
@@ -24,7 +24,7 @@ export function Channels({ channels, categories, filters, setFilters, selected, 
   const pageRows = results.slice(activePage * size, (activePage + 1) * size)
   const all = results.length > 0 && results.every(row => selected.has(row.id))
   const enabled = Object.values(filters).filter(Boolean).length
-  const activeColumns = columns.filter(([key]) => visible.includes(key))
+  const activeColumns = columns.filter(([key]) => visible.includes(key) || (cleanup && key === 'recommendation'))
 
   useEffect(() => { localStorage.setItem('yt.view', JSON.stringify(view)) }, [view])
   useEffect(() => { localStorage.setItem('yt.columns', JSON.stringify(visible)) }, [visible])
@@ -78,7 +78,7 @@ export function Channels({ channels, categories, filters, setFilters, selected, 
       <Button onClick={() => setAdvanced(!advanced)} aria-expanded={advanced}><SlidersHorizontal size={16}/> Filters {enabled ? <span className="filter-count">{enabled}</span> : null}</Button>
       <div className="toolbar-end">
         <div className="columns-control"><Button icon aria-expanded={columnsOpen} aria-label="Column visibility" onClick={() => showColumns(!columnsOpen)}><Settings2 size={17}/></Button>
-          {columnsOpen && <div className="popover">{columns.slice(1).map(([key, label]) => <label key={key}><input type="checkbox" checked={visible.includes(key)} onChange={event => setVisible(event.target.checked ? [...visible, key] : visible.filter(value => value !== key))}/>{label}</label>)}</div>}
+          {columnsOpen && <div className="popover">{columns.slice(1).filter(([key]) => !cleanup || key !== 'recommendation').map(([key, label]) => <label key={key}><input type="checkbox" checked={visible.includes(key)} onChange={event => setVisible(event.target.checked ? [...visible, key] : visible.filter(value => value !== key))}/>{label}</label>)}</div>}
         </div>
         <div className="segmented" aria-label="Channel view">
           <Button icon variant="ghost" aria-pressed={view === 'list'} aria-label="Table view" onClick={() => setView('list')}><List size={17}/></Button>
@@ -117,7 +117,7 @@ export function Channels({ channels, categories, filters, setFilters, selected, 
         <div className="spread"><Avatar name={row.name} image={row.image}/><input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.has(row.id)} onChange={() => toggle(row.id)}/></div>
         <button className="text-link channel-title" onClick={() => details(row)}>{row.name}</button>
         <p>{row.description || 'No channel description'}</p>
-        <div className="spread"><Badge value={row.activity}/><small>{row.subscribers === null ? '—' : compact.format(row.subscribers)} subscribers</small></div>
+        <div className="spread"><Badge value={cleanup ? row.recommendation : row.activity}/><small>{row.subscribers === null ? '—' : compact.format(row.subscribers)} subscribers</small></div>
       </article>)}
     </div>}
     {results.length > 0 && <footer className="table-footer spread">

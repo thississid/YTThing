@@ -1,6 +1,6 @@
+import re
 from collections import Counter
 from datetime import UTC, datetime
-import re
 
 RULES = {
     "AI and Machine Learning": "artificial intelligence|machine learning|llm|deep learning|ai",

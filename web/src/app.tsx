@@ -242,16 +242,18 @@ export default function App() {
         </div>
         {error ? <section className="panel"><Empty title={error}><Button onClick={() => void boot()}>Try again</Button></Empty></section>
           : !data ? <div className="skeleton" aria-label="Loading dashboard" role="status"><div/><div/><div/></div> : <>
+          <div className={page === 'Overview' ? 'overview-layout' : undefined}>
           {page === 'Overview' && <><Metrics data={data} selected={selected.size}/><Analytics data={data}/></>}
           {(page === 'Overview' || page === 'All Subscriptions' || page === 'Cleanup Recommendations') && <>
             {page === 'Cleanup Recommendations' && <div className="panel recommendation-head">
               <Sparkles size={20}/><div><strong>Review suggestions before taking action</strong><p>Inactivity threshold is {data.preferences.months} months. Open any channel to see why it was classified.</p></div>
               <Button onClick={() => nav('Settings')}>Preferences</Button>
             </div>}
-            <Channels key={page} channels={page === 'Cleanup Recommendations' ? data.subscriptions : data.subscriptions}
+            <Channels key={page} channels={data.subscriptions}
               categories={data.categories} filters={filters} setFilters={setFilters} selected={selected} setSelected={setSelected}
-              details={setChannel} review={() => void prepare()} overview={page === 'Overview'} onBrowse={() => nav('All Subscriptions')}/>
+              details={setChannel} review={() => void prepare()} overview={page === 'Overview'} cleanup={page === 'Cleanup Recommendations'} onBrowse={() => nav('All Subscriptions')}/>
           </>}
+          </div>
           {page === 'Categories' && <Categories data={data} perform={perform} confirm={setConfirmation} browse={browse}/>}
           {(page === 'Backups' || page === 'Unsubscribe History') && <HistoryList data={data} backups={page === 'Backups'}
             open={id => { api<Job>('/jobs/' + id).then(setJob).catch(showError) }}/>}
@@ -277,7 +279,7 @@ export default function App() {
       </div>
     </Dialog>}
     {preview && <Dialog title="Review unsubscribe selection" onClose={() => { if (!busy) setPreview(null) }}>
-      <div className="dialog-body stack"><p>{preview.demo ? 'Demo cleanup changes your local sample library only.' : 'Confirm to remove these subscriptions from YouTube. A backup will be saved before any request is sent.'}</p>
+      <div className="dialog-body stack">{toast?.error && <p role="alert" className="dialog-error">{toast.text}</p>}<p>{preview.demo ? 'Demo cleanup changes your local sample library only.' : 'Confirm to remove these subscriptions from YouTube. A backup will be saved before any request is sent.'}</p>
         <div className="spread"><strong>{preview.items.length} channels</strong><span className="muted">{number.format(preview.estimated_units)} estimated units</span></div>
         <p className="muted">{number.format(preview.quota.remaining)} units available. Retries may increase usage.{preview.demo && ' Demo calls use no Google quota.'}</p>
         <div className="review-list">{preview.items.map(item => <div key={item.id} className="spread"><div><Avatar name={item.name} image={item.image}/><strong>{item.name}</strong></div>
@@ -290,6 +292,7 @@ export default function App() {
         </div>
       </div>
     </Dialog>}
+    {jobDialog}
     {confirmation && <Dialog title={confirmation.title} onClose={() => { if (!busy) setConfirmation(null) }}>
       <div className="dialog-body stack"><p>{confirmation.description}</p><div className="dialog-actions">
         <Button disabled={busy} onClick={() => setConfirmation(null)}>Cancel</Button>

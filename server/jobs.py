@@ -132,7 +132,7 @@ def execute(account, job):
             failed = run(session, "SELECT count(*) FROM items WHERE job=:job AND status='failed'", job=job).scalar()
             run(session, "UPDATE jobs SET status=:status WHERE id=:job",
                 status="partial" if failed else "finished", job=job)
-    except Exception:
+    except Exception:  # noqa: BLE001 - Persist unexpected worker failures for recovery.
         stop(job, "interrupted", "interrupted", "Operation interrupted. Review the backup before retrying.")
 
 
