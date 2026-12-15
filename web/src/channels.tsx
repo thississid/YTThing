@@ -11,7 +11,7 @@ type Props = {
 
 export function Channels({ channels, categories, filters, setFilters, selected, setSelected, details, review, overview, cleanup, onBrowse }: Props) {
   const [view, setView] = useState(() => stored('yt.view', 'list'))
-  const [visible, setVisible] = useState<Sort[]>(() => stored('yt.columns', ['name', 'category', 'activity', 'subscribers', 'uploaded']))
+  const [visible, setVisible] = useState<Sort[]>(() => stored('yt.columns.v2', [...stored<Sort[]>('yt.columns', ['name', 'category', 'activity', 'subscribers', 'uploaded']), 'watched']))
   const [sort, setSort] = useState<Sort>('name')
   const [desc, setDesc] = useState(false)
   const [advanced, setAdvanced] = useState(false)
@@ -27,7 +27,7 @@ export function Channels({ channels, categories, filters, setFilters, selected, 
   const activeColumns = columns.filter(([key]) => visible.includes(key) || (cleanup && key === 'recommendation'))
 
   useEffect(() => { localStorage.setItem('yt.view', JSON.stringify(view)) }, [view])
-  useEffect(() => { localStorage.setItem('yt.columns', JSON.stringify(visible)) }, [visible])
+  useEffect(() => { localStorage.setItem('yt.columns.v2', JSON.stringify(visible)) }, [visible])
 
   function filter(field: keyof Filters, value: string) {
     setFilters({ ...filters, [field]: value })
@@ -62,6 +62,7 @@ export function Channels({ channels, categories, filters, setFilters, selected, 
     </button>
     if (key === 'activity' || key === 'recommendation') return <Badge value={row[key]}/>
     if (key === 'category') return row.category ? <span className="category-chip">{row.category}</span> : <span className="muted">Uncategorized</span>
+    if (key === 'watched') return row.watched ? date(row.watched) : 'Unknown'
     if (key === 'subscribed' || key === 'uploaded') return date(row[key])
     return row[key] === null ? '—' : compact.format(row[key])
   }
@@ -117,6 +118,10 @@ export function Channels({ channels, categories, filters, setFilters, selected, 
         <div className="spread"><Avatar name={row.name} image={row.image}/><input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.has(row.id)} onChange={() => toggle(row.id)}/></div>
         <button className="text-link channel-title" onClick={() => details(row)}>{row.name}</button>
         <p>{row.description || 'No channel description'}</p>
+        <dl className="detail-stats">
+          <div><dt>Last public upload (YouTube)</dt><dd>{date(row.uploaded)}</dd></div>
+          <div><dt>Last watched (from import)</dt><dd>{row.watched ? date(row.watched) : 'Unknown'}</dd></div>
+        </dl>
         <div className="spread"><Badge value={cleanup ? row.recommendation : row.activity}/><small>{row.subscribers === null ? '—' : compact.format(row.subscribers)} subscribers</small></div>
       </article>)}
     </div>}

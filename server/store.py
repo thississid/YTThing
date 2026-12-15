@@ -44,6 +44,13 @@ MIGRATIONS = [
     ],
     ["CREATE INDEX subscription_channel ON subscriptions (account,channel)",
      "CREATE INDEX job_account ON jobs (account,created)"],
+    [
+        """CREATE TABLE watch_events (
+        account TEXT NOT NULL REFERENCES accounts ON DELETE CASCADE,
+        video TEXT NOT NULL, watched TEXT NOT NULL, channel TEXT,
+        PRIMARY KEY(account,video,watched))""",
+        "CREATE INDEX watch_events_channel ON watch_events (account,channel,watched)",
+    ],
 ]
 
 

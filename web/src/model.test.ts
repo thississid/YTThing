@@ -4,7 +4,7 @@ import { defaults, filterChannels, tally, type Channel } from './model'
 const channel: Channel = {
   id: 'sub-1', channel: 'channel-1', name: 'The Coding Station', description: 'Python tutorials',
   image: null, url: 'https://www.youtube.com/channel/channel-1', subscribers: 140, videos: 10,
-  subscribed: '2025-03-01T00:00:00Z', uploaded: null, category: 'Programming', override: null,
+  subscribed: '2025-03-01T00:00:00Z', uploaded: null, watched: null, category: 'Programming', override: null,
   suggestion: 'Programming', activity: 'Unknown', recommendation: 'Unclassified', reasons: [],
 }
 

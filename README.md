@@ -62,6 +62,15 @@ Open [YTThing on localhost](http://127.0.0.1:8000). Stop the server with **Ctrl+
 
 The app remembers your theme, filters, and layout in your browser. Recommendations use public upload dates, overlapping title terms, subscription age, categories, and your preferences. An inactive channel alone is a reason to review. Suggestions never run cleanup on your behalf.
 
+## Import local watch history
+
+1. In Google Takeout, select **YouTube and YouTube Music**, include **History**, and choose **JSON** for the history format.
+2. In YTThing, open **Settings → Import watch history**, choose the downloaded ZIP, and select **Import watch history**.
+3. Review the counts. **New** is the number of watches added. **Duplicate** counts repeated entries with the same video ID and timestamp. **Unmatched** counts distinct watches in the import that could not be matched to a current subscription, including any duplicates without a match. Repeat views at different times are kept.
+4. Open **All Subscriptions** and compare **Last watched (from import)** with **Last public upload (YouTube)**. **Unknown** means there is no reliable watch match in your imported data.
+
+The app matches only explicit YouTube channel IDs. It processes the archive locally, discards its temporary copy, and stores only video IDs, timestamps, and channel matches in the active account’s SQLite database. This feature has no effect on recommendations or cleanup. The ZIP limit is 512 MiB and the combined watch-history JSON limit is 32 MiB. For larger exports, you can make a smaller ZIP containing the history JSON.
+
 ## Unsubscribe in bulk
 
 1. Open **All Subscriptions** or **Cleanup Recommendations** and filter the list.

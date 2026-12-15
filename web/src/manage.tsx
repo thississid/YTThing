@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Download, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
-import { api, date, defaultCategoryCount, type Dashboard, type Job, type Preferences } from './model'
+import { api, date, defaultCategoryCount, type Dashboard, type Job, type Preferences, type WatchImport } from './model'
 import { Badge, Button, Dialog, Empty } from './ui'
 
 export type Confirm = { title: string; description: string; label: string; action: () => Promise<void> }
@@ -37,9 +37,46 @@ export function Categories({ data, perform, confirm, browse }: {
   </Dialog>}</>
 }
 
-export function Settings({ data, perform, demo, logout, revoke, refresh }: {
+function WatchHistoryImport({ reload }: { reload: () => Promise<unknown> }) {
+  const [file, setFile] = useState<File>()
+  const [summary, setSummary] = useState<WatchImport>()
+  const [error, setError] = useState('')
+  const [importing, setImporting] = useState(false)
+
+  return <section className="panel">
+    <div className="panel-head"><h2>Import watch history</h2>
+      <p>Choose a Google Takeout ZIP containing YouTube watch-history JSON. Processing stays on this device.</p></div>
+    <form className="settings-body stack" onSubmit={async event => {
+      event.preventDefault()
+      if (!file || importing) return
+      setImporting(true)
+      setSummary(undefined)
+      setError('')
+      try {
+        setSummary(await api<WatchImport>('/watch-history/import', 'POST', file))
+        await reload()
+      } catch (failure) {
+        setError(failure instanceof Error ? failure.message : 'Could not import watch history.')
+      } finally {
+        setImporting(false)
+      }
+    }}>
+      <label>Takeout ZIP<input type="file" accept=".zip,application/zip" required disabled={importing}
+        onChange={event => { setFile(event.currentTarget.files?.[0]); setError(''); setSummary(undefined) }}/></label>
+      <Button type="submit" variant="default" disabled={!file || importing}>{importing ? 'Importing…' : 'Import watch history'}</Button>
+      {error && <p role="alert">{error}</p>}
+      {summary && <div role="status">
+        <strong>{summary.new.toLocaleString()} new · {summary.duplicate.toLocaleString()} duplicate · {summary.unmatched.toLocaleString()} unmatched</strong>
+        <p>Unmatched watches lack a reliable match to a current subscription.</p>
+        {summary.skipped > 0 && <p>{summary.skipped.toLocaleString()} skipped without a valid video ID or watch timestamp.</p>}
+      </div>}
+    </form>
+  </section>
+}
+
+export function Settings({ data, perform, demo, logout, revoke, refresh, reload }: {
   data: Dashboard; perform: (action: () => Promise<unknown>, message: string) => Promise<boolean>;
-  demo: boolean; logout: () => void; revoke: () => void; refresh: () => void;
+  demo: boolean; logout: () => void; revoke: () => void; refresh: () => void; reload: () => Promise<unknown>;
 }) {
   const [prefs, setPrefs] = useState<Preferences>(data.preferences)
   function update(category: string, value: string) {
@@ -59,7 +96,7 @@ export function Settings({ data, perform, demo, logout, revoke, refresh }: {
       <div className="preference-list">{data.categories.map(category => <label key={category}><span>{category}</span><select aria-label={category} value={prefs.keep.includes(category) ? 'Keep' : prefs.review.includes(category) ? 'Review' : 'No preference'} onChange={event => update(category, event.target.value)}><option>No preference</option><option>Keep</option><option>Review</option></select></label>)}</div>
       <Button type="submit" variant="default">Save preferences</Button>
     </form>
-  </section><div className="stack"><section className="panel">
+  </section><div className="stack"><WatchHistoryImport reload={reload}/><section className="panel">
     <div className="panel-head"><h2>Sync and quota</h2><p>Quota resets at midnight Pacific time.</p></div>
     <div className="settings-body stack"><span>{data.quota.remaining.toLocaleString()} of {data.quota.limit.toLocaleString()} estimated units remaining</span>
       <Button onClick={refresh}>Refresh all channel metadata</Button></div>
