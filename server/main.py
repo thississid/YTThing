@@ -5,6 +5,7 @@ import secrets
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from tempfile import TemporaryFile
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -14,8 +15,9 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, field_validator
+from starlette.concurrency import run_in_threadpool
 
-from . import jobs, sync, youtube
+from . import jobs, sync, takeout, youtube
 from .rules import RULES, decorate
 from .store import DEMO, ORIGIN, channel_url, db, migrate, rows, run
 
@@ -186,7 +188,10 @@ def revoke(body: Confirm, request: Request, account: Account):
 @app.get("/api/dashboard")
 def dashboard(account: Account):
     with db() as session:
-        subscriptions = rows(session, "SELECT * FROM subscriptions WHERE account=:account", account=account)
+        subscriptions = rows(session, """SELECT subscriptions.*, (
+            SELECT max(watched) FROM watch_events
+            WHERE watch_events.account=subscriptions.account AND watch_events.channel=subscriptions.channel
+            ) AS watched FROM subscriptions WHERE account=:account""", account=account)
         prefs = json.loads(run(session, "SELECT prefs FROM accounts WHERE id=:account", account=account).scalar_one())
         history = rows(session, """SELECT jobs.id, jobs.status,jobs.kind,jobs.created,
             count(items.id) AS total, sum(CASE WHEN items.status='removed' THEN 1 ELSE 0 END) AS removed
@@ -199,6 +204,22 @@ def dashboard(account: Account):
     return {"subscriptions": decorate(subscriptions, prefs), "categories": categories,
             "preferences": {"months": 12, "keep": [], "review": [], **prefs},
             "quota": youtube.quota(), "history": history}
+
+
+@app.post("/api/watch-history/import")
+async def import_watch_history(request: Request, account: Account):
+    if request.headers.get("content-type") != "application/zip":
+        raise HTTPException(415, "Choose a Takeout ZIP file.")
+    size = 0
+    with TemporaryFile() as archive:
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > takeout.ZIP_LIMIT:
+                raise HTTPException(413, "Takeout ZIP exceeds the 512 MiB limit.")
+            if chunk:
+                await run_in_threadpool(archive.write, chunk)
+        await run_in_threadpool(archive.seek, 0)
+        return await run_in_threadpool(takeout.import_history, archive, account)
 
 
 @app.post("/api/sync")

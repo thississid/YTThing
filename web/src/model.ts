@@ -1,6 +1,6 @@
 export type Channel = {
   id: string; channel: string; name: string; image: string | null; description: string; url: string;
-  subscribers: number | null; videos: number | null; subscribed: string | null; uploaded: string | null;
+  subscribers: number | null; videos: number | null; subscribed: string | null; uploaded: string | null; watched: string | null;
   category: string | null; override: string | null; suggestion: string | null; activity: string;
   recommendation: string; reasons: string[];
 }
@@ -12,6 +12,7 @@ export type Item = { id: string; name: string; channel: string; url: string; sub
 export type Job = Omit<History, 'removed' | 'total'> & { items: Item[] }
 export type Preferences = { months: number; keep: string[]; review: string[] }
 export type Dashboard = { subscriptions: Channel[]; categories: string[]; preferences: Preferences; quota: Quota; history: History[] }
+export type WatchImport = { new: number; duplicate: number; unmatched: number; skipped: number }
 export type Preview = { items: Pick<Channel, 'id' | 'name' | 'url' | 'image'>[]; estimated_units: number; quota: Quota; demo: boolean }
 export const activity = ['Active', 'Potentially inactive', 'Unavailable', 'Unknown']
 export const recommendations = ['Keep', 'Review', 'Unsubscribe Candidate', 'Unclassified']
@@ -20,7 +21,9 @@ export const defaultCategoryCount = 15
 export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const response = await fetch('/api' + path, {
     method,
-    ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
+    ...(data instanceof File
+      ? { headers: { 'Content-Type': 'application/zip' }, body: data }
+      : data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
   })
   const result = await response.json()
   if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Check the values and try again.')
@@ -35,10 +38,11 @@ export const defaults: Filters = {
   search: '', category: '', activity: '', recommendation: '', min: '', max: '',
   subscribedAfter: '', subscribedBefore: '', uploadedAfter: '', uploadedBefore: '',
 }
-export type Sort = 'name' | 'category' | 'activity' | 'subscribers' | 'videos' | 'subscribed' | 'uploaded' | 'recommendation'
+export type Sort = 'name' | 'category' | 'activity' | 'subscribers' | 'videos' | 'subscribed' | 'uploaded' | 'watched' | 'recommendation'
 export const columns: [Sort, string][] = [
   ['name', 'Channel'], ['category', 'Category'], ['activity', 'Activity'],
-  ['subscribers', 'Subscribers'], ['uploaded', 'Last upload'], ['subscribed', 'Subscribed'],
+  ['subscribers', 'Subscribers'], ['uploaded', 'Last public upload (YouTube)'], ['watched', 'Last watched (from import)'],
+  ['subscribed', 'Subscribed'],
   ['videos', 'Videos'], ['recommendation', 'Recommendation'],
 ]
 export function filterChannels(channels: Channel[], filters: Filters, sort: Sort, desc: boolean) {

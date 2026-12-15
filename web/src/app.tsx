@@ -257,9 +257,9 @@ export default function App() {
           {page === 'Categories' && <Categories data={data} perform={perform} confirm={setConfirmation} browse={browse}/>}
           {(page === 'Backups' || page === 'Unsubscribe History') && <HistoryList data={data} backups={page === 'Backups'}
             open={id => { api<Job>('/jobs/' + id).then(setJob).catch(showError) }}/>}
-          {page === 'Settings' && <Settings data={data} perform={perform} demo={!!session?.demo}
+          {page === 'Settings' && <Settings key={session?.account} reload={load} data={data} perform={perform} demo={!!session?.demo}
             logout={() => void changeSession('/session/logout')} refresh={() => void refresh(true)} revoke={() => setConfirmation({
-              title: 'Revoke Google access?', description: 'This revokes the Google grant and deletes this account’s cached subscriptions, preferences, operations, and backups from this app.',
+              title: 'Revoke Google access?', description: 'This revokes the Google grant and deletes this account’s cached subscriptions, imported watch history, preferences, operations, and backups from this app.',
               label: 'Revoke access', action: () => changeSession('/session/revoke', { confirmation: 'REVOKE' }),
             })}/>}
         </>}
@@ -270,7 +270,7 @@ export default function App() {
         <h3>{currentChannel.name}</h3><a className="text-link" href={currentChannel.url} target="_blank" rel="noreferrer">Open on YouTube <ChevronRight size={13}/></a>
       </div></div>
       {currentChannel.description && <p>{currentChannel.description}</p>}
-      <dl className="detail-stats"><div><dt>Channel ID</dt><dd>{currentChannel.channel}</dd></div><div><dt>Subscribers</dt><dd>{currentChannel.subscribers === null ? '—' : number.format(currentChannel.subscribers)}</dd></div><div><dt>Total videos</dt><dd>{currentChannel.videos ?? '—'}</dd></div><div><dt>Latest upload</dt><dd>{date(currentChannel.uploaded)}</dd></div><div><dt>Subscribed</dt><dd>{date(currentChannel.subscribed)}</dd></div><div><dt>Activity</dt><dd><Badge value={currentChannel.activity}/></dd></div></dl>
+      <dl className="detail-stats"><div><dt>Channel ID</dt><dd>{currentChannel.channel}</dd></div><div><dt>Subscribers</dt><dd>{currentChannel.subscribers === null ? '—' : number.format(currentChannel.subscribers)}</dd></div><div><dt>Total videos</dt><dd>{currentChannel.videos ?? '—'}</dd></div><div><dt>Last public upload (YouTube)</dt><dd>{date(currentChannel.uploaded)}</dd></div><div><dt>Last watched (from import)</dt><dd>{currentChannel.watched ? date(currentChannel.watched) : 'Unknown'}</dd></div><div><dt>Subscribed</dt><dd>{date(currentChannel.subscribed)}</dd></div><div><dt>Activity</dt><dd><Badge value={currentChannel.activity}/></dd></div></dl>
       <label>Category override<select value={currentChannel.override ?? ''} disabled={busy} onChange={event => void perform(
         () => api('/subscriptions/' + currentChannel.id, 'PATCH', { category: event.target.value || null }), 'Category updated')}>
         <option value="">Automatic · {currentChannel.suggestion ?? 'Uncategorized'}</option>{data.categories.map(category => <option key={category}>{category}</option>)}
